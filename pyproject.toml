@@ -1,0 +1,35 @@
+[project]
+name = "zipgit"
+version = "0.1.0"
+description = "CLI tool for zipping a git repo and excluding .gitignore and untracked files"
+readme = "README.md"
+authors = [{ name = "Phill Johntony", email = "pdjohntony@gmail.com" }]
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+zipgit = "zipgit:main"
+
+[build-system]
+requires = ["uv_build>=0.9.27,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["ruff>=0.14.14", "ty>=0.0.14"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # pyflakes
+    "I",  # isort
+    "N",  # pep8-naming
+    "UP", # pyupgrade
+]
+ignore = []
+
+[tool.ty.rules]
+unresolved-import = "ignore"
