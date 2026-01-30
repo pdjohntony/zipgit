@@ -7,6 +7,7 @@ authors = [{ name = "Phill Johntony", email = "pdjohntony@gmail.com" }]
 requires-python = ">=3.13"
 dependencies = [
     "pathspec>=1.0.4",
+    "rich>=14.0.0",
     "typer>=0.21.1",
 ]
 
