@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 ZIPGIT_MARKER = "CREATED_BY_ZIPGIT"
 
 app = typer.Typer(
-    name="GitZip",
+    name="ZipGit",
     help="CLI tool for zipping a git repo and excluding .gitignore and untracked files",
     no_args_is_help=False,
     add_completion=False,
