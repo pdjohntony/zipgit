@@ -1,15 +1,22 @@
 [project]
 name = "zipgit"
-version = "0.1.0"
+version = "1.0.0"
 description = "CLI tool for zipping a git repo and excluding .gitignore and untracked files"
 readme = "README.md"
 authors = [{ name = "Phill Johntony", email = "pdjohntony@gmail.com" }]
 requires-python = ">=3.13"
-dependencies = [
-    "pathspec>=1.0.4",
-    "rich>=14.0.0",
-    "typer>=0.21.1",
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
 ]
+license = "MIT"
+license-files = ["LICENSE"]
+
+dependencies = ["pathspec>=1.0.4", "rich>=14.3.1", "typer>=0.21.1"]
+
+[project.urls]
+Homepage = "https://github.com/pdjohntony/zipgit"
+Issues = "https://github.com/pdjohntony/zipgit/issues"
 
 [project.scripts]
 zipgit = "zipgit.cli:app"

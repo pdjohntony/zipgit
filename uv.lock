@@ -160,7 +160,7 @@ wheels = [
 
 [[package]]
 name = "zipgit"
-version = "0.1.0"
+version = "1.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "pathspec" },
@@ -177,7 +177,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "pathspec", specifier = ">=1.0.4" },
-    { name = "rich", specifier = ">=14.0.0" },
+    { name = "rich", specifier = ">=14.3.1" },
     { name = "typer", specifier = ">=0.21.1" },
 ]
 
