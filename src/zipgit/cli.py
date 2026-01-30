@@ -106,7 +106,8 @@ def zip(
         op_zip_name = Path.cwd() / f"{base_path.name}_{date_now}.zip"
 
     # Check if directory is a git repository
-    if not check_git_repo(base_path):
+    is_git_repo = check_git_repo(base_path)
+    if not is_git_repo:
         logger.warning(f"Directory is not a git repository: {base_path}")
         if op_yes:
             logger.info("Proceeding due to --yes flag...")
@@ -115,7 +116,8 @@ def zip(
             logger.info("Proceeding...")
 
     # Check gitignore file
-    if not op_gitignore.is_file():
+    has_gitignore = op_gitignore.is_file()
+    if not has_gitignore:
         logger.warning(f"Gitignore file not found: {op_gitignore}")
         if op_yes:
             logger.info("Proceeding without a gitignore file due to --yes flag...")
@@ -129,10 +131,10 @@ def zip(
     logger.info(f"{total_files_in_dir} files found")
 
     # Get ignore spec from gitignore file
-    ignore_spec = get_ignore_spec(op_gitignore) if op_gitignore.is_file() else None
+    ignore_spec = get_ignore_spec(op_gitignore) if has_gitignore else None
 
     # Get untracked files
-    untracked_files = get_untracked_files(base_path) if check_git_repo(base_path) else None
+    untracked_files = get_untracked_files(base_path) if is_git_repo else None
 
     # Handle untracked files
     if untracked_files is not None and len(untracked_files) > 0:
