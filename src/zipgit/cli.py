@@ -254,7 +254,12 @@ def get_files_to_zip(base_path: Path, ignore_spec: PathSpec | None) -> list[Path
 
     files_to_zip: list[Path] = []
 
-    for dir_path, _dirs, filenames in base_path.walk():
+    for dir_path, dirs, filenames in base_path.walk():
+        # Prune ignored directories to avoid descending into them
+        if ignore_spec is not None:
+            relative_dir = dir_path.relative_to(base_path)
+            dirs[:] = [d for d in dirs if not ignore_spec.match_file(str(relative_dir / d) + "/")]
+
         for filename in filenames:
             file_path: Path = dir_path / filename
             relative_path = file_path.relative_to(base_path)
