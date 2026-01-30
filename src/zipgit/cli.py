@@ -13,7 +13,7 @@ from rich.progress import track
 from zipgit import __version__
 
 logging.basicConfig(
-    level=logging.DEBUG,
+    level=logging.INFO,
     format="%(message)s",
     handlers=[RichHandler(show_path=False)],
 )
@@ -171,28 +171,45 @@ def zip(
     logger.info(f"Zip file created: {op_zip_name}")
 
 
-def get_files_to_zip(base_path: Path, ignore_spec: PathSpec | None) -> list[Path]:
-    """Get list of files to zip based on the ignore spec."""
+def check_git_repo(path: Path) -> bool:
+    """Check if the given path is a git repository."""
+    return (path / ".git").is_dir()
 
-    files_to_zip: list[Path] = []
 
-    for dir_path, _dirs, filenames in base_path.walk():
-        for filename in filenames:
-            file_path: Path = dir_path / filename
-            relative_path = file_path.relative_to(base_path)
+def get_total_files_in_dir(path: Path) -> int:
+    """Get total number of files in the given directory."""
+    return sum(len(filenames) for _, _, filenames in path.walk())
 
-            if ignore_spec is not None and ignore_spec.match_file(str(relative_path)):
-                # logger.debug(f"Excluding file: {file_path}")
-                continue
 
-            if is_zipgit_file(file_path):
-                # logger.debug(f"Excluding zipgit-created file: {file_path.name}")
-                continue
+def get_ignore_spec(gitignore_path: Path) -> PathSpec:
+    """Read gitignore file and return PathSpec object."""
 
-            # logger.debug(f"Including file: {file_path}")
-            files_to_zip.append(file_path)
+    with open(gitignore_path) as f:
+        spec = PathSpec.from_lines("gitignore", f)
 
-    return files_to_zip
+    return spec
+
+
+def get_untracked_files(path: Path) -> set[Path]:
+    """Get untracked files in the given path using git."""
+    try:
+        result = subprocess.run(
+            ["git", "ls-files", "--others", "--exclude-standard"],
+            cwd=path,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+
+        untracked_files = {path / line.strip() for line in result.stdout.splitlines()}
+
+        # Exclude gitzip created files
+        untracked_files = {f for f in untracked_files if not is_zipgit_file(f)}
+
+        return untracked_files
+    except subprocess.CalledProcessError as e:
+        logger.error(f"Error checking untracked files: {e}")
+        return set()
 
 
 def add_untracked_files_to_ignore_spec(
@@ -222,55 +239,28 @@ def add_git_dir_to_ignore_spec(ignore_spec: PathSpec | None) -> PathSpec:
     return ignore_spec
 
 
-def get_total_files_in_dir(path: Path) -> int:
-    """Get total number of files in the given directory."""
-    return sum(len(filenames) for _, _, filenames in path.walk())
+def get_files_to_zip(base_path: Path, ignore_spec: PathSpec | None) -> list[Path]:
+    """Get list of files to zip based on the ignore spec."""
 
+    files_to_zip: list[Path] = []
 
-def check_git_repo(path: Path) -> bool:
-    """Check if the given path is a git repository."""
-    return (path / ".git").is_dir()
+    for dir_path, _dirs, filenames in base_path.walk():
+        for filename in filenames:
+            file_path: Path = dir_path / filename
+            relative_path = file_path.relative_to(base_path)
 
+            if ignore_spec is not None and ignore_spec.match_file(str(relative_path)):
+                # logger.debug(f"Excluding file: {file_path}")
+                continue
 
-def get_untracked_files(path: Path) -> set[Path]:
-    """Get untracked files in the given path using git."""
-    try:
-        result = subprocess.run(
-            ["git", "ls-files", "--others", "--exclude-standard"],
-            cwd=path,
-            capture_output=True,
-            text=True,
-            check=True,
-        )
+            if is_zipgit_file(file_path):
+                # logger.debug(f"Excluding zipgit-created file: {file_path.name}")
+                continue
 
-        untracked_files = {path / line.strip() for line in result.stdout.splitlines()}
+            # logger.debug(f"Including file: {file_path}")
+            files_to_zip.append(file_path)
 
-        # Exclude gitzip created files
-        untracked_files = {f for f in untracked_files if not is_zipgit_file(f)}
-
-        return untracked_files
-    except subprocess.CalledProcessError as e:
-        logger.error(f"Error checking untracked files: {e}")
-        return set()
-
-
-def get_ignore_spec(gitignore_path: Path) -> PathSpec:
-    """Read gitignore file and return PathSpec object."""
-
-    with open(gitignore_path) as f:
-        spec = PathSpec.from_lines("gitignore", f)
-
-    return spec
-
-
-def create_zip_file(file: Path) -> zipfile.ZipFile:
-    zip_file = zipfile.ZipFile(file.name, "w", zipfile.ZIP_DEFLATED)
-    zip_file.comment = ZIPGIT_MARKER.encode("utf-8")
-    return zip_file
-
-
-def add_file_to_zip(zip_file: zipfile.ZipFile, file_path: Path, base_path: Path) -> None:
-    zip_file.write(file_path, file_path.relative_to(base_path))
+    return files_to_zip
 
 
 def is_zipgit_file(file_path: Path) -> bool:
@@ -283,6 +273,18 @@ def is_zipgit_file(file_path: Path) -> bool:
             return zf.comment.decode("utf-8") == ZIPGIT_MARKER
     except (zipfile.BadZipFile, OSError, UnicodeDecodeError):
         return False
+
+
+def create_zip_file(file: Path) -> zipfile.ZipFile:
+    """Create a zip file with the zipgit marker comment."""
+    zip_file = zipfile.ZipFile(file.name, "w", zipfile.ZIP_DEFLATED)
+    zip_file.comment = ZIPGIT_MARKER.encode("utf-8")
+    return zip_file
+
+
+def add_file_to_zip(zip_file: zipfile.ZipFile, file_path: Path, base_path: Path) -> None:
+    """Add a file to the zip file with path relative to base path."""
+    zip_file.write(file_path, file_path.relative_to(base_path))
 
 
 if __name__ == "__main__":
