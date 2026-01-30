@@ -34,7 +34,6 @@ app = typer.Typer(
 
 @app.command("zip")
 def zip(
-    ctx: typer.Context,
     op_dir: Annotated[
         Path,
         typer.Option(
