@@ -162,15 +162,21 @@ def zip(
         logger.info("Proceeding to create zip file due to --yes flag...")
 
     # Create zip file and add files
-    with create_zip_file(op_zip_name) as zip_file:
-        for file_path in track(
-            files_to_zip,
-            description="Zipping files...",
-            total=files_to_zip_total,
-        ):
-            if file_path.is_file() and file_path != op_zip_name:
-                # logger.debug(f"Adding file to zip: {file_path}")
-                add_file_to_zip(zip_file, file_path, base_path)
+    try:
+        with create_zip_file(op_zip_name) as zip_file:
+            for file_path in track(
+                files_to_zip,
+                description="Zipping files...",
+                total=files_to_zip_total,
+            ):
+                if file_path.is_file() and file_path != op_zip_name:
+                    # logger.debug(f"Adding file to zip: {file_path}")
+                    add_file_to_zip(zip_file, file_path, base_path)
+    except Exception:
+        # Clean up partial zip file on failure
+        if op_zip_name.exists():
+            op_zip_name.unlink()
+        raise
 
     logger.info(f"Zip file created: {op_zip_name}")
 
