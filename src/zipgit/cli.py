@@ -1,6 +1,8 @@
 import logging
 import subprocess
 import zipfile
+from collections.abc import Generator
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated
@@ -278,11 +280,15 @@ def is_zipgit_file(file_path: Path) -> bool:
         return False
 
 
-def create_zip_file(file: Path) -> zipfile.ZipFile:
+@contextmanager
+def create_zip_file(file: Path) -> Generator[zipfile.ZipFile]:
     """Create a zip file with the zipgit marker comment."""
     zip_file = zipfile.ZipFile(file, "w", zipfile.ZIP_DEFLATED)
-    zip_file.comment = ZIPGIT_MARKER.encode("utf-8")
-    return zip_file
+    try:
+        zip_file.comment = ZIPGIT_MARKER.encode("utf-8")
+        yield zip_file
+    finally:
+        zip_file.close()
 
 
 def add_file_to_zip(zip_file: zipfile.ZipFile, file_path: Path, base_path: Path) -> None:
