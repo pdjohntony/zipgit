@@ -1,2 +1,3 @@
-def main() -> None:
-    print("Hello from zipgit!")
+from importlib import metadata
+
+__version__ = metadata.version("zipgit")
