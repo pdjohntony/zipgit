@@ -1,5 +1,6 @@
 {
-    "python.languageServer": "None",
+    "python.languageServer": "Pylance",
+    // "ty.disableLanguageServices": true, // let ty and Pylance coexist
     "python.analysis.typeCheckingMode": "standard",
     "[python]": {
         "editor.defaultFormatter": "charliermarsh.ruff",
