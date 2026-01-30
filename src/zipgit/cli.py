@@ -99,7 +99,7 @@ def zip(
     # Output zip file name
     if op_zip_name is None:
         date_now = datetime.now().strftime("%Y.%m.%d.%H%M%S")
-        op_zip_name = base_path / f"{base_path.name}_{date_now}.zip"
+        op_zip_name = Path.cwd() / f"{base_path.name}_{date_now}.zip"
 
     # Check if directory is a git repository
     if not check_git_repo(base_path):
@@ -277,7 +277,7 @@ def is_zipgit_file(file_path: Path) -> bool:
 
 def create_zip_file(file: Path) -> zipfile.ZipFile:
     """Create a zip file with the zipgit marker comment."""
-    zip_file = zipfile.ZipFile(file.name, "w", zipfile.ZIP_DEFLATED)
+    zip_file = zipfile.ZipFile(file, "w", zipfile.ZIP_DEFLATED)
     zip_file.comment = ZIPGIT_MARKER.encode("utf-8")
     return zip_file
 
