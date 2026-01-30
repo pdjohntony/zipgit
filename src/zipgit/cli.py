@@ -13,7 +13,7 @@ from rich.progress import track
 from zipgit import __version__
 
 logging.basicConfig(
-    level=logging.DEBUG,  # TODO - Change to INFO for production
+    level=logging.DEBUG,
     format="%(message)s",
     handlers=[RichHandler(show_path=False)],
 )
@@ -119,10 +119,9 @@ def zip(
             typer.confirm("Do you want to proceed without a gitignore file?", default=False, abort=True)
             logger.info("Proceeding without a gitignore file...")
 
+    # Scan directory
     logger.info(f"Scanning directory: {base_path}")
-
     total_files_in_dir = get_total_files_in_dir(base_path)
-
     logger.info(f"{total_files_in_dir} files found")
 
     # Get ignore spec from gitignore file
@@ -131,10 +130,12 @@ def zip(
     # Get untracked files
     untracked_files = get_untracked_files(base_path) if check_git_repo(base_path) else None
 
+    # Handle untracked files
     if untracked_files is not None and len(untracked_files) > 0:
         if op_include_untracked:
             logger.info(f"Including {len(untracked_files)} untracked files in the zip")
         else:
+            # Ignore untracked files
             ignore_spec = add_untracked_files_to_ignore_spec(base_path, ignore_spec, untracked_files)
             logger.warning(
                 f"Found {len(untracked_files)} untracked files in the repository. "
@@ -144,7 +145,7 @@ def zip(
     # Always ignore .git directory
     ignore_spec = add_git_dir_to_ignore_spec(ignore_spec)
 
-    # Gather files to zip
+    # Get files to zip
     files_to_zip = get_files_to_zip(base_path=base_path, ignore_spec=ignore_spec)
     files_to_zip_total = len(files_to_zip)
 
@@ -156,6 +157,7 @@ def zip(
     else:
         logger.info("Proceeding to create zip file due to --yes flag...")
 
+    # Create zip file and add files
     with create_zip_file(op_zip_name) as zip_file:
         for file_path in track(
             files_to_zip,
@@ -163,6 +165,7 @@ def zip(
             total=files_to_zip_total,
         ):
             if file_path.is_file() and file_path != op_zip_name:
+                # logger.debug(f"Adding file to zip: {file_path}")
                 add_file_to_zip(zip_file, file_path, base_path)
 
     logger.info(f"Zip file created: {op_zip_name}")
