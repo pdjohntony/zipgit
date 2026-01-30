@@ -50,21 +50,20 @@ def zip(
         ),
     ],
     op_gitignore: Annotated[
-        Path,
+        Path | None,
         typer.Option(
             "--gitignore",
             "-g",
-            help="Name of the gitignore file to use (default: .gitignore)",
+            help="Name of the gitignore file to use (default: .gitignore in target directory)",
             exists=False,
             file_okay=True,
             dir_okay=False,
             writable=False,
             readable=True,
             resolve_path=True,
-            default_factory=lambda: Path(".gitignore"),
             show_default=False,
         ),
-    ],
+    ] = None,
     op_include_untracked: Annotated[
         bool,
         typer.Option(
@@ -95,6 +94,10 @@ def zip(
     logger.info(f"ZipGit v{__version__}")
 
     base_path = op_dir
+
+    # Resolve gitignore path relative to target directory if not provided
+    if op_gitignore is None:
+        op_gitignore = base_path / ".gitignore"
 
     # Output zip file name
     if op_zip_name is None:
