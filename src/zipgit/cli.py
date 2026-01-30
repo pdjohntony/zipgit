@@ -185,11 +185,13 @@ def zip(
 
 def check_git_repo(path: Path) -> bool:
     """Check if the given path is a git repository."""
+
     return (path / ".git").is_dir()
 
 
 def get_total_files_in_dir(path: Path) -> int:
     """Get total number of files in the given directory."""
+
     return sum(len(filenames) for _, _, filenames in path.walk())
 
 
@@ -204,6 +206,7 @@ def get_ignore_spec(gitignore_path: Path) -> PathSpec:
 
 def get_untracked_files(path: Path) -> set[Path]:
     """Get untracked files in the given path using git."""
+
     try:
         result = subprocess.run(
             ["git", "ls-files", "--others", "--exclude-standard"],
@@ -215,7 +218,7 @@ def get_untracked_files(path: Path) -> set[Path]:
 
         untracked_files = {path / line.strip() for line in result.stdout.splitlines()}
 
-        # Exclude gitzip created files
+        # Exclude gitzip created files from untracked files
         untracked_files = {f for f in untracked_files if not is_zipgit_file(f)}
 
         return untracked_files
@@ -241,6 +244,7 @@ def add_untracked_files_to_ignore_spec(
 
 def add_git_dir_to_ignore_spec(ignore_spec: PathSpec | None) -> PathSpec:
     """Add .git directory to the ignore spec."""
+
     git_pattern = [".git/"]
 
     if ignore_spec is None:
@@ -282,6 +286,7 @@ def get_files_to_zip(base_path: Path, ignore_spec: PathSpec | None) -> list[Path
 
 def is_zipgit_file(file_path: Path) -> bool:
     """Check if a file is a zip created by zipgit by reading its comment."""
+
     if file_path.suffix.lower() != ".zip":
         return False
 
@@ -295,6 +300,7 @@ def is_zipgit_file(file_path: Path) -> bool:
 @contextmanager
 def create_zip_file(file: Path) -> Generator[zipfile.ZipFile]:
     """Create a zip file with the zipgit marker comment."""
+
     zip_file = zipfile.ZipFile(file, "w", zipfile.ZIP_DEFLATED)
     try:
         zip_file.comment = ZIPGIT_MARKER.encode("utf-8")
@@ -305,6 +311,7 @@ def create_zip_file(file: Path) -> Generator[zipfile.ZipFile]:
 
 def add_file_to_zip(zip_file: zipfile.ZipFile, file_path: Path, base_path: Path) -> None:
     """Add a file to the zip file with path relative to base path."""
+
     zip_file.write(file_path, file_path.relative_to(base_path))
 
 
